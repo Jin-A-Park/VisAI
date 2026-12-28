@@ -1,5 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 import torch
 import torch.nn as nn
@@ -12,25 +11,17 @@ visAI.connect('127.0.0.1')
 visAI.get_log('Start')
 
 train = datasets.MNIST(
-  '../data', train=True, download=True,
+  'data', train=True, download=True,
   transform=transforms.Compose([
     transforms.ToTensor(),
   ]),
 )
 test = datasets.MNIST(
-  '../data', train=False,
+  'data', train=False,
   transform=transforms.Compose([
     transforms.ToTensor(),
   ]),
 )
-
-def plot(x):
-  img = (np.array(x.detach().cpu(), dtype='float')).reshape(28,28)
-
-  plt.imshow(img, cmap='gray')
-  plt.show()
-    
-#plot(train.data[0])
 
 x = train.data.float() / 255.
 y = train.targets
@@ -173,6 +164,8 @@ for i in range(n_epochs):
   
   all_train_y_hat = []
   all_train_y = []
+  all_valid_y_hat = []
+  all_valid_y = []
   
   for x_i, y_i in zip(x_, y_):
     y_hat_i = model(x_i)

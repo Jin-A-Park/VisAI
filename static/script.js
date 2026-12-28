@@ -1,4 +1,4 @@
-const ws = new WebSocket("ws://localhost:8000/ws");
+const ws = new WebSocket(`ws://${location.host}/ws`);
 
 let loss_list = [];
 let grad_norm_list = [];
@@ -67,6 +67,24 @@ ws.addEventListener("message", (event) => {
   if('log_group' in message[0]){ console.log("log from AI model ", message[0].log_message) }
 });
 
+// Resume can deliver many epochs at once. Each chart draws one spec at a time and
+// skips straight to the newest, so charts neither pile up nor finish out of order.
+const next_spec = {};
+const is_drawing = {};
+
+async function draw(selector, vlSpec) {
+  next_spec[selector] = vlSpec;
+  if (is_drawing[selector]) return;
+  is_drawing[selector] = true;
+  try {
+    while (next_spec[selector]) {
+      const spec = next_spec[selector];
+      next_spec[selector] = null;
+      await vegaEmbed(selector, spec);
+    }
+  } finally { is_drawing[selector] = false; }
+}
+
 function training_loss_update(data) {
   const vlSpec = {
     width: 500,
@@ -79,7 +97,7 @@ function training_loss_update(data) {
       color: {field: 'loss_group', type: "nominal", title: 'Loss Type'}
     }
   };
-  vegaEmbed('#line_training_loss', vlSpec);
+  draw('#line_training_loss', vlSpec);
 }
 
 function accuracy_by_class(data) {
@@ -104,7 +122,7 @@ function accuracy_by_class(data) {
       }
     }
   };
-  vegaEmbed('#bar_accuracy_by_class', vlSpec)
+  draw('#bar_accuracy_by_class', vlSpec);
 }
 
 function extract_weight(data){
@@ -138,7 +156,7 @@ function extract_weight(data){
       }
     }
   };
-  vegaEmbed('#heatmap_extract_weight', vlSpec);
+  draw('#heatmap_extract_weight', vlSpec);
 }
 
 function extract_activation(data){
@@ -169,7 +187,7 @@ function extract_activation(data){
       },
     }
   };
-  vegaEmbed('#histogram_extract_activation', vlSpec);
+  draw('#histogram_extract_activation', vlSpec);
 }
 
 function extract_gradient_norm(data){
@@ -183,5 +201,5 @@ function extract_gradient_norm(data){
       y: { field: "gradient_norm_value", type: "quantitative", title: "Gradient Norm" }
     }
   };
-  vegaEmbed('#line_extract_gradient_norm', vlSpec);
+  draw('#line_extract_gradient_norm', vlSpec);
 }

@@ -2,7 +2,7 @@
 
 Monitor your PyTorch model's training process live in the browser — no extra setup, just a few function calls.
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-orange) ![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-green)
+![Python](https://img.shields.io/badge/Python-3.12%2B-blue) ![PyTorch](https://img.shields.io/badge/PyTorch-2.0%2B-orange) ![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-green)
 
 ---
 
@@ -26,10 +26,10 @@ Monitor your PyTorch model's training process live in the browser — no extra s
 ## How It Works
 
 ```
-Your training script  →  HTTP POST  →  visAI server (FastAPI)  →  WebSocket  →  Browser dashboard
+Your training script  →  in-memory queue  →  visAI server (FastAPI)  →  WebSocket  →  Browser dashboard
 ```
 
-`visAI.connect()` spins up a local FastAPI server and opens your browser automatically. Each `get_*` call sends data to the server, which streams it to the dashboard via WebSocket in real time.
+`visAI.connect()` spins up a local FastAPI server and opens your browser automatically. Each `get_*` call puts data in a queue and returns immediately; the server thread streams the queue to the dashboard via WebSocket, so training does not wait for the browser.
 
 ---
 
@@ -38,10 +38,10 @@ Your training script  →  HTTP POST  →  visAI server (FastAPI)  →  WebSocke
 Install the required dependencies:
 
 ```bash
-pip install fastapi uvicorn websockets requests torch scikit-learn numpy pandas
+pip install -r requirements.txt
 ```
 
-Copy `visAI.py` into your project directory — no package installation needed.
+To use visAI in your own project, copy `visAI.py`, `index.html` and the `static/` folder together into your project directory.
 
 ---
 
@@ -77,13 +77,13 @@ Open your browser at **http://127.0.0.1:8000** — it launches automatically whe
 
 | Function | Arguments | Description |
 |---|---|---|
-| `connect(host)` | `host: str` | Starts the FastAPI server and opens the dashboard in the browser. Blocks until you click **Start** in the UI. |
-| `disconnect()` | — | Shuts down the server. |
+| `connect(host, port=8000)` | `host: str`, `port: int` | Starts the FastAPI server and opens the dashboard in the browser. Blocks until you click **Start** in the UI. |
+| `disconnect()` | — | Sends any data the dashboard has not received yet, then shuts down the server. |
 | `get_log(message)` | `message: str` | Sends a log message visible in the browser console. |
 | `get_loss(n_epochs, epoch, train_loss, valid_loss)` | `float, float` | Updates the loss line chart. |
 | `get_acc(n_epochs, epoch, y_hat_train, y_train, y_hat_valid, y_valid)` | array-like | Computes and sends class-wise accuracy for train and validation sets. |
 | `get_weight(n_epochs, epoch, weight_tensor)` | `torch.Tensor` | Sends the weight matrix of a layer as a heatmap. Automatically downsamples large matrices to 15×15. |
-| `get_act(n_epochs, epoch, activation_tensor)` | `torch.Tensor` | Sends neuron activation values for histogram display. |
+| `get_act(n_epochs, epoch, activation_tensor)` | `torch.Tensor` | Sends neuron activation values for histogram display. Accepts any shape. |
 | `get_gradnorm(n_epochs, epoch, grad_norm)` | `float` | Sends the gradient norm (L2) of a layer for trend visualization. |
 
 ---
@@ -93,8 +93,8 @@ Open your browser at **http://127.0.0.1:8000** — it launches automatically whe
 | Button | Action |
 |---|---|
 | **Start** | Signals the training script to begin. Must be clicked before training proceeds. |
-| **Stop** | Pauses the data stream to the dashboard (training continues in background). |
-| **Resume** | Resumes the data stream. |
+| **Stop** | Pauses the dashboard. Training continues in the background and its data is kept. |
+| **Resume** | Sends everything recorded while paused, then continues live. |
 
 ---
 
@@ -125,8 +125,9 @@ Two complete working examples are included:
 ├── static/
 │   ├── script.js       # WebSocket client and chart rendering
 │   └── style.css       # Dashboard styles
-└── assets/
-    └── demo.png         # Full dashboard screenshot or GIF for README
+├── tests/              # Regression tests
+├── requirements.txt    # Pinned dependencies for the library and examples
+└── requirements-dev.txt # Adds what the tests need
 ```
 
 ---
@@ -137,10 +138,17 @@ Two complete working examples are included:
 |---|---|
 | `torch` | Model training |
 | `fastapi` + `uvicorn` | Local HTTP/WebSocket server |
-| `websockets` | WebSocket client support |
-| `requests` | Sending data from training script to server |
-| `scikit-learn` | Confusion matrix for accuracy computation |
-| `numpy` + `pandas` | Data processing |
+| `websockets` | WebSocket support for the server |
+| `numpy` | Data processing |
+| `torchvision` | MNIST example only |
+| `scikit-learn` + `pandas` | Breast Cancer example only |
 | `vega` + `vega-lite` + `vega-embed` | Chart rendering (loaded via CDN in browser) |
 
 ---
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
