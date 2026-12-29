@@ -1,12 +1,18 @@
-import type { Command, Report } from "../worker/session.ts";
+import { makeData } from "../engine/data.ts";
+import { scenarios } from "../scenarios/index.ts";
+import { type Command, GRID_EXTENT, type Report } from "../worker/session.ts";
+import { Boundary } from "./boundary.ts";
 import { lesson } from "./lesson.ts";
 import { Player } from "./player.ts";
-import { Records, type Summary, summarize } from "./records.ts";
+import { deathPalette, gradientPalette } from "./palettes.ts";
+import { Records, type Summary, deathOrder, summarize } from "./records.ts";
 import { type Action, type Attempt, initialState, reduce } from "./state.ts";
-import { type Series, Timeline, type TimelineOptions } from "./timeline.ts";
+import { type Column, StepMap, type StepMapOptions } from "./step-map.ts";
+import { type Series, Timeline } from "./timeline.ts";
 
 const PLAYBACK_MS = 18_000; // for the whole time axis
 const NEGLECT = "neglect";
+const GRID_SIZE = 48;
 const { totalSteps, observeUntil } = lesson;
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
@@ -46,28 +52,103 @@ const player = new Player(() => {
 
 // ---- charts
 
-type Key = "loss" | "gradient" | "dead";
-type Format = (value: number) => string;
-interface Chart { key: Key; timeline: Timeline; readout: HTMLElement; format: Format }
+const { spec } = scenarios.find((s) => s.id === lesson.scenario)!;
+const neuronCount = spec.hidden.reduce((a, b) => a + b, 0);
+const layerNames = [...spec.hidden.map((_, i) => `${i + 1}층`), "출력"];
+const formatLoss = (v: number) => (v >= 0.01 ? v.toFixed(2) : v.toFixed(3));
+const formatGradient = (v: number) => (v === 0 ? "0" : v < 0.0001 ? "0.0001 미만" : String(Number(v.toPrecision(2))));
 
-function addChart(key: Key, title: string, hint: string, format: Format, options: Omit<TimelineOptions, "label" | "totalSteps">): Chart {
-  const readout = h("span", { className: "readout" });
-  const host = h("div");
-  const caption = h("figcaption", {}, h("h3", { textContent: title }), readout, h("span", { className: "hint", textContent: hint }));
-  $("#chart-list").append(h("figure", {}, caption, host));
-  return { key, readout, format, timeline: new Timeline(host, { ...options, label: title, totalSteps }, moveCursor) };
+/** What the charts show: one run until the learner intervenes, then two. */
+interface Lane { readonly run: string; readonly name: string; readonly role: "treated" | "neglect" | "shared" }
+function lanes(): Lane[] {
+  const current = attempt();
+  return current
+    ? [{ run: current.run, name: "처방", role: "treated" }, { run: NEGLECT, name: "방치", role: "neglect" }]
+    : [{ run: NEGLECT, name: "", role: "shared" }];
+}
+/** A branch has no records of its own before it split off, so its past is the neglected run's. */
+function recordAt(run: string, step: number): Summary | undefined {
+  const current = attempt();
+  return records.at(current && step < current.step ? NEGLECT : run, step);
 }
 
-const charts: Chart[] = [
-  addChart("loss", "훈련 손실", "낮을수록 훈련 데이터를 잘 맞힙니다. 1보다 큰 값은 위 끝에 붙여 그렸습니다.",
-    (v) => (v >= 0.01 ? v.toFixed(2) : v.toFixed(3)),
-    { domain: [0, 1], yTicks: [0, 0.5, 1], height: 220, gap: true }),
-  addChart("gradient", "첫 층 기울기 크기", "0에 가까우면 첫 층이 거의 배우지 못합니다. 눈금 하나마다 10배입니다.",
-    (v) => (v === 0 ? "0" : v < 0.0001 ? "0.0001 미만" : String(Number(v.toPrecision(2)))),
-    { domain: [1e-4, 10], yTicks: [1e-4, 1e-3, 1e-2, 0.1, 1, 10], log: true, height: 150 }),
-  addChart("dead", "죽은 뉴런 수", `모든 훈련 데이터에 반응하지 않는 뉴런입니다. 전체는 ${lesson.hiddenNeurons}개입니다.`, String,
-    { domain: [0, 64], yTicks: [0, 32, 64], height: 130 }),
-];
+function figure(title: string, hint: string, ...content: Node[]): HTMLElement {
+  const readout = h("span", { className: "readout" });
+  $("#chart-list").append(h("figure", {},
+    h("figcaption", {}, h("h3", { textContent: title }), readout, h("span", { className: "hint", textContent: hint })), ...content));
+  return readout;
+}
+function showReadout(node: HTMLElement, format: (record: Summary) => string): void {
+  node.replaceChildren(...lanes().flatMap(({ run, name, role }) => {
+    const record = recordAt(run, cursor);
+    const value = h("strong", { textContent: record ? format(record) : "" });
+    return role === "shared" ? [value] : [h("span", { className: `key ${role}` }), `${name} `, value];
+  }));
+}
+
+const lossHost = h("div");
+const lossReadout = figure("훈련 손실", "낮을수록 훈련 데이터를 잘 맞힙니다. 1보다 큰 값은 위 끝에 붙여 그렸습니다.", lossHost);
+const lossChart = new Timeline(lossHost,
+  { label: "훈련 손실", totalSteps, domain: [0, 1], yTicks: [0, 0.5, 1], height: 220, gap: true }, moveCursor);
+
+const trainingData = makeData(spec.data, lesson.seed).train;
+const boundaryPanels = [0, 1].map(() => {
+  const name = h("span", { className: "panel-name" });
+  const host = h("div", { className: "panel" }, name);
+  return { host, name, chart: new Boundary(host, "결정 경계", trainingData, GRID_EXTENT) };
+});
+const boundaryReadout = figure("결정 경계",
+  "신경망이 각 자리를 동그라미와 세모 중 어느 쪽으로 보는지 칠했습니다. 옅을수록 망설이고, 검은 선에서 판단이 바뀝니다.",
+  h("div", { className: "panels" }, ...boundaryPanels.map((p) => p.host)));
+
+/** One map per lane. The lower one is hidden until there are two runs. */
+function mapPair(options: Omit<StepMapOptions, "ticks" | "totalSteps">) {
+  const hosts = [h("div"), h("div")];
+  // The upper map needs step numbers only while it is alone, which is fixed at construction, so there are two of it.
+  const alone = h("div");
+  const single = new StepMap(alone, { ...options, totalSteps }, moveCursor);
+  const pair = hosts.map((host, i) => new StepMap(host, { ...options, totalSteps, ticks: i === 1 }, moveCursor));
+  return {
+    nodes: [alone, ...hosts],
+    update(key: string, values: (record: Summary) => ArrayLike<number>): void {
+      const current = attempt();
+      const shown = lanes();
+      alone.hidden = shown.length === 2;
+      for (const host of hosts) host.hidden = shown.length === 1;
+      shown.forEach(({ run, name }, i) => {
+        const columns = columnsFor(run, key, values);
+        (shown.length === 1 ? single : pair[i]).update({ id: `${run} ${key}`, columns, until: revealed, cursor, branch: current?.step, name });
+      });
+    },
+  };
+}
+const columnCache = new Map<string, { size: number; columns: Column[] }>();
+function columnsFor(run: string, key: string, values: (record: Summary) => ArrayLike<number>): Column[] {
+  const current = attempt();
+  const own = records.get(run);
+  const past = current && run !== NEGLECT ? records.get(NEGLECT).filter((r) => r.step < current.step) : [];
+  const size = past.length + own.length;
+  const cached = columnCache.get(`${run} ${key}`);
+  if (cached?.size === size) return cached.columns;
+  const columns = [...past, ...own].map((record) => ({ step: record.step, values: values(record) }));
+  columnCache.set(`${run} ${key}`, { size, columns });
+  return columns;
+}
+
+const gradientMaps = mapPair({
+  label: "층별 기울기", rowHeight: 20, palette: gradientPalette, groups: layerNames.map((label) => ({ label, rows: 1 })),
+});
+const gradientReadout = figure("층별 기울기", "기울기가 0에 가까운 층은 거의 배우지 못합니다.",
+  h("p", { className: "legend" }, "0.0001 이하 ", h("span", { className: "ramp" }), " 1 이상"), ...gradientMaps.nodes);
+
+const neuronMaps = mapPair({
+  label: "뉴런 지도", rowHeight: 2, palette: deathPalette, groups: spec.hidden.map((rows, i) => ({ label: `${i + 1}층`, rows })),
+});
+const neuronHint = h("span");
+const neuronReadout = figure("뉴런 지도", `가로줄 하나가 뉴런 하나이고, 전체는 ${neuronCount}개입니다.`,
+  h("p", { className: "legend" }, h("span", { className: "swatch alive" }), "반응함 ",
+    h("span", { className: "swatch dead" }), "죽음: 어떤 훈련 데이터에도 반응하지 않음 ", neuronHint), ...neuronMaps.nodes);
+let neuronOrder: number[] | undefined;
 
 function moveCursor(step: number): void {
   player.pause();
@@ -80,25 +161,31 @@ function moveCursor(step: number): void {
 
 function renderCharts(): void {
   const current = attempt();
-  for (const { key, timeline, readout, format } of charts) {
-    const series: Series[] = current
-      ? [
-        { role: "shared", label: "", points: records.points(NEGLECT, key, 0, current.step) },
-        { role: "neglect", label: "방치", points: records.points(NEGLECT, key, current.step, revealed) },
-        { role: "treated", label: "처방", points: records.points(current.run, key, current.step, revealed) },
-      ]
-      : [{ role: "shared", label: "", points: records.points(NEGLECT, key, 0, revealed) }];
-    timeline.update({ series, cursor, branch: current?.step });
+  const series: Series[] = current
+    ? [
+      { role: "shared", label: "", points: records.points(NEGLECT, "loss", 0, current.step) },
+      { role: "neglect", label: "방치", points: records.points(NEGLECT, "loss", current.step, revealed) },
+      { role: "treated", label: "처방", points: records.points(current.run, "loss", current.step, revealed) },
+    ]
+    : [{ role: "shared", label: "", points: records.points(NEGLECT, "loss", 0, revealed) }];
+  lossChart.update({ series, cursor, branch: current?.step });
+  showReadout(lossReadout, (r) => formatLoss(r.loss));
 
-    const value = (run: string) => {
-      const record = records.at(run, cursor);
-      return record ? format(record[key]) : "";
-    };
-    const key_ = (role: string) => h("span", { className: `key ${role}` });
-    readout.replaceChildren(...(current && cursor >= current.step
-      ? [key_("treated"), `처방 `, h("strong", { textContent: value(current.run) }), key_("neglect"), `방치 `, h("strong", { textContent: value(NEGLECT) })]
-      : [h("strong", { textContent: value(NEGLECT) })]));
+  showReadout(boundaryReadout, (r) => `정확도 ${percent(r.accuracy)}`);
+  renderBoundaries();
+
+  gradientMaps.update("gradients", (r) => r.gradients);
+  showReadout(gradientReadout, (r) => `1층 ${formatGradient(r.gradients[0])}`);
+
+  // Sorting needs the whole record, so it starts once the observation is over and then stays fixed.
+  if (!neuronOrder && state.phase !== "observe") {
+    neuronOrder = deathOrder(records.get(NEGLECT).filter((r) => r.step <= observeUntil), spec.hidden);
+    neuronHint.textContent = "(층마다 오래 죽어 있던 뉴런을 위로 정렬)";
   }
+  const order = neuronOrder;
+  neuronMaps.update(order ? "sorted" : "neurons", (r) => (order ? order.map((n) => r.neurons[n]) : r.neurons));
+  showReadout(neuronReadout, (r) => `${r.dead}개 죽음`);
+
   const slider = $<HTMLInputElement>("#step");
   // The slider follows the same square-root axis as the charts.
   slider.max = "1000";
@@ -111,19 +198,48 @@ function renderCharts(): void {
   if (!player.playing && $<HTMLDetailsElement>("details").open) renderTable();
 }
 
-function renderTable(): void {
+// Grids come from the worker, one request at a time. Steps passed over in the meantime are skipped.
+const grids = new Map<string, Float32Array>();
+let requested = "";
+function renderBoundaries(): void {
   const current = attempt();
-  const runs: [string, string][] = current ? [[current.run, "처방"], [NEGLECT, "방치"]] : [[NEGLECT, ""]];
+  const shown = lanes();
+  boundaryPanels.forEach((panel, i) => {
+    const lane = shown[i];
+    panel.host.hidden = !lane;
+    if (!lane) return;
+    panel.name.replaceChildren(...(lane.name ? [h("span", { className: `key ${lane.role}` }), lane.name] : []));
+    const run = current && cursor < current.step ? NEGLECT : lane.run;
+    const step = records.at(run, cursor)?.step;
+    if (step === undefined) return;
+    const key = `${run} ${step}`;
+    const grid = grids.get(key);
+    if (grid) panel.chart.update(grid);
+    else if (!requested) {
+      requested = key;
+      send({ type: "inspect", run, step, gridSize: GRID_SIZE });
+    }
+  });
+}
+
+function renderTable(): void {
+  const shown = lanes();
+  const current = attempt();
   const steps = records.get(NEGLECT).map((r) => r.step).filter((s) => s <= revealed && (s <= 300 ? s % 20 === 0 : s % 200 === 0));
-  const cell = (record: Summary | undefined, chart: Chart) =>
-    h("td", { textContent: record ? chart.format(record[chart.key]) : "" });
-  const titles = { loss: "손실", gradient: "기울기", dead: "죽은 뉴런" };
+  const measures: [string, (r: Summary) => string][] = [
+    ["손실", (r) => formatLoss(r.loss)],
+    ["정확도", (r) => percent(r.accuracy)],
+    ...layerNames.map((name, i): [string, (r: Summary) => string] => [`${name} 기울기`, (r) => formatGradient(r.gradients[i])]),
+    ["죽은 뉴런", (r) => String(r.dead)],
+  ];
   $("#table").replaceChildren(
     h("thead", {}, h("tr", {}, h("th", { textContent: "스텝" }),
-      ...charts.flatMap((c) => runs.map(([, name]) => h("th", { textContent: `${titles[c.key]} ${name}`.trim() }))))),
+      ...measures.flatMap(([title]) => shown.map(({ name }) => h("th", { textContent: `${title} ${name}`.trim() }))))),
     h("tbody", {}, ...steps.map((step) => h("tr", {}, h("td", { textContent: step.toLocaleString("ko") }),
-      ...charts.flatMap((c) => runs.map(([run]) =>
-        cell(run !== NEGLECT && current && step < current.step ? undefined : records.at(run, step), c)))))),
+      ...measures.flatMap(([, format]) => shown.map(({ run }) => {
+        const record = current && run !== NEGLECT && step < current.step ? undefined : records.at(run, step);
+        return h("td", { textContent: record ? format(record) : "" });
+      }))))),
   );
 }
 
@@ -219,7 +335,7 @@ function renderComparison(task: HTMLElement, heading: (t: string) => HTMLElement
     heading("4. 결과"),
     h("p", {}, "처음 보는 데이터의 정확도는 처방한 쪽이 ", h("strong", { textContent: percent(result.accuracy) }),
       ", 방치한 쪽이 ", h("strong", { textContent: percent(neglect.accuracy) }), "입니다."),
-    text(`개입한 순간 죽은 뉴런은 ${lesson.hiddenNeurons}개 중 ${atBranch.dead}개였습니다.`),
+    text(`개입한 순간 죽은 뉴런은 ${neuronCount}개 중 ${atBranch.dead}개였습니다.`),
     text(correct
       ? `진단은 맞았습니다. 원인은 "${label(lesson.causes, lesson.correctCause)}"입니다.`
       : `원인은 "${label(lesson.causes, lesson.correctCause)}"입니다. "${label(lesson.causes, state.cause)}"를 골랐습니다.`),
@@ -238,6 +354,11 @@ function renderComparison(task: HTMLElement, heading: (t: string) => HTMLElement
 
 worker.onmessage = ({ data }: MessageEvent<Report>) => {
   if (data.type === "metrics") records.add(data.run, summarize(data.metrics));
+  if (data.type === "inspection") {
+    grids.set(requested, data.grid);
+    requested = "";
+    renderBoundaries();
+  }
   if (data.type === "error") fail(data.message);
 };
 worker.onerror = (event) => fail(event.message);

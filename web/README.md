@@ -7,7 +7,7 @@ Node.js 24 이상이 필요하다.
 ```bash
 npm ci
 npm run dev         # 실습 화면
-npm run drafts      # 타임라인 초안 비교
+npm run drafts      # 차트 초안 비교
 npm test            # 기울기 검사, 재생·분기, 시나리오 빠른 확인
 npm run typecheck
 npm run validate    # 시드 20개로 시나리오 검증 (약 1분)

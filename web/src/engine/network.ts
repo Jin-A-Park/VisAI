@@ -148,6 +148,18 @@ export class Network {
     return { loss: loss / count, accuracy: correct / count, responsive };
   }
 
+  /** Logits on a size x size grid over [-extent, extent]^2, top row first. */
+  grid(params: Float64Array, activation: Activation, size: number, extent: number): Float32Array {
+    const logits = new Float32Array(size * size);
+    const at = (i: number) => ((2 * (i + 0.5)) / size - 1) * extent;
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size; col++) {
+        logits[row * size + col] = this.forward(params, activation, at(col), -at(row));
+      }
+    }
+    return logits;
+  }
+
   /** L2 norm of each layer's weight gradient. */
   layerNorms(gradient: Float64Array): number[] {
     return this.layers.map(({ weights, biases }) => {

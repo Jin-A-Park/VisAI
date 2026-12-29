@@ -115,19 +115,6 @@ export class Run {
     };
   }
 
-  /** Logits on a size x size grid over [-extent, extent]^2, top row first. */
-  boundary(size: number, extent: number): Float32Array {
-    const grid = new Float32Array(size * size);
-    const at = (i: number) => ((2 * (i + 0.5)) / size - 1) * extent;
-    for (let row = 0; row < size; row++) {
-      for (let col = 0; col < size; col++) {
-        grid[row * size + col] =
-          this.network.forward(this.params_, this.settings_.activation, at(col), -at(row));
-      }
-    }
-    return grid;
-  }
-
   private update(): void {
     this.applyInterventions();
     const { batch, gradient, params_: params } = this;

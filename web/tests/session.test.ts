@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Run } from "../src/engine/run.ts";
 import { scenarios } from "../src/scenarios/index.ts";
-import { type Command, type Report, createSession, nextRecord } from "../src/worker/session.ts";
+import { type Command, type Report, GRID_EXTENT, createSession, nextRecord } from "../src/worker/session.ts";
 
 /** A session whose deferred work runs only when the test asks. */
 function start(...commands: Command[]) {
@@ -45,7 +45,12 @@ test("inspecting the past does not disturb training", () => {
   s.finish();
   const metrics = (reports: Report[]) => reports.filter((r) => r.type === "metrics");
   expect(metrics(s.reports)).toEqual(metrics(plain.reports));
-  expect(s.reports.find((r) => r.type === "inspection")).toMatchObject({ step: 33 });
+  // Step 33 was not recorded; the latest record before it is 30.
+  const { spec } = scenarios[0];
+  const past = new Run(spec, 1).seek(30);
+  expect(s.reports.find((r) => r.type === "inspection")).toEqual({
+    type: "inspection", run: "neglect", step: 30, grid: past.network.grid(past.params, "relu", 8, GRID_EXTENT),
+  });
 });
 
 test("pause takes effect between slices and training can continue", () => {

@@ -9,7 +9,6 @@ export const lesson = {
   seed: 203,
   totalSteps: 4000,
   observeUntil: 1500,
-  hiddenNeurons: 64,
   causes: [
     { id: "rate-high", label: "학습률이 너무 크다" },
     { id: "rate-low", label: "학습률이 너무 작다" },
@@ -19,8 +18,9 @@ export const lesson = {
   correctCause: "rate-high",
   evidence: [
     { id: "loss", label: "훈련 손실" },
-    { id: "gradient", label: "첫 층 기울기 크기" },
-    { id: "dead", label: "죽은 뉴런 수" },
+    { id: "boundary", label: "결정 경계" },
+    { id: "gradient", label: "층별 기울기" },
+    { id: "neurons", label: "뉴런 지도" },
   ] as readonly Choice[],
   // "Switch to sigmoid" is left out on purpose: at step 50 it recovers this case on all eight seeds tried,
   // so it is not a wrong answer.

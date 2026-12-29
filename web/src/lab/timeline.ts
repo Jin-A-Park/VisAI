@@ -31,12 +31,31 @@ export interface TimelineView {
   readonly branch?: number;
 }
 
+/** Left and right edges are shared by every chart with a time axis, so that steps line up. */
+export const MARGIN = { top: 14, right: 64, bottom: 24, left: 48 };
+
+export function timeScale(width: number, totalSteps: number, time: "even" | "early" = "early") {
+  const scale = time === "even" ? scaleLinear() : scaleSqrt();
+  return scale.domain([0, totalSteps]).range([MARGIN.left, width - MARGIN.right]).clamp(true);
+}
+
+/** Tick labels that fit, for the bottom of a chart. */
+export function timeTicks(x: (step: number) => number, totalSteps: number, y: number, time: "even" | "early" = "early"): SVGElement[] {
+  const nodes: SVGElement[] = [];
+  let last = -Infinity;
+  for (const tick of (time === "even" ? EVEN_TICKS : EARLY_TICKS).filter((t) => t <= totalSteps)) {
+    if (x(tick) - last < 30) continue;
+    last = x(tick);
+    nodes.push(element("text", { class: "tick", x: last, y, "text-anchor": "middle" }, tick.toLocaleString("ko")));
+  }
+  return nodes;
+}
+
 const EARLY_TICKS = [0, 100, 300, 800, 1500, 2500, 4000];
 const EVEN_TICKS = [0, 1000, 2000, 3000, 4000];
-const MARGIN = { top: 14, right: 64, bottom: 24, left: 48 };
 const SVG = "http://www.w3.org/2000/svg";
 
-function element(name: string, attributes: Record<string, string | number>, text?: string): SVGElement {
+export function element(name: string, attributes: Record<string, string | number>, text?: string): SVGElement {
   const node = document.createElementNS(SVG, name);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
   if (text !== undefined) node.textContent = text;
@@ -79,8 +98,7 @@ export class Timeline {
   }
 
   private x() {
-    const scale = this.options.time === "even" ? scaleLinear() : scaleSqrt();
-    return scale.domain([0, this.options.totalSteps]).range([MARGIN.left, this.width - MARGIN.right]).clamp(true);
+    return timeScale(this.width, this.options.totalSteps, this.options.time);
   }
 
   private draw(): void {
@@ -97,12 +115,7 @@ export class Timeline {
       nodes.push(element("line", { class: tick === domain[0] ? "axis" : "grid", x1: MARGIN.left, x2: right, y1: y(tick), y2: y(tick) }));
       nodes.push(element("text", { class: "tick", x: MARGIN.left - 8, y: y(tick) + 4, "text-anchor": "end" }, String(tick)));
     }
-    let lastLabel = -Infinity;
-    for (const tick of (time === "even" ? EVEN_TICKS : EARLY_TICKS).filter((t) => t <= totalSteps)) {
-      if (x(tick) - lastLabel < 30) continue;
-      lastLabel = x(tick);
-      nodes.push(element("text", { class: "tick", x: x(tick), y: height - 6, "text-anchor": "middle" }, tick.toLocaleString("ko")));
-    }
+    nodes.push(...timeTicks(x, totalSteps, height - 6, time));
 
     const neglect = series.find((s) => s.role === "neglect");
     const treated = series.find((s) => s.role === "treated");

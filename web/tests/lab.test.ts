@@ -1,13 +1,13 @@
 import { expect, test } from "vitest";
 import { Run } from "../src/engine/run.ts";
 import { lesson } from "../src/lab/lesson.ts";
-import { Records, summarize } from "../src/lab/records.ts";
+import { Records, deathOrder, summarize } from "../src/lab/records.ts";
 import { type Action, initialState, reduce } from "../src/lab/state.ts";
 import { scenarios } from "../src/scenarios/index.ts";
 
 const answers: Action[] = [
   { type: "observed" },
-  { type: "diagnosed", cause: "rate-high", evidence: "dead" },
+  { type: "diagnosed", cause: "rate-high", evidence: "neurons" },
   { type: "intervened", step: 80, remedy: "lower" },
 ];
 
@@ -26,10 +26,15 @@ test("actions from another phase are ignored", () => {
 
 test("records return the latest value at or before a step", () => {
   const records = new Records();
-  for (const step of [0, 5, 10]) records.add("a", { step, loss: step, accuracy: 0, gradient: 0, dead: 0 });
+  for (const step of [0, 5, 10]) records.add("a", { step, loss: step, accuracy: 0, gradients: [], neurons: [], dead: 0 });
   expect([0, 4, 5, 9, 99].map((s) => records.at("a", s)?.step)).toEqual([0, 0, 5, 5, 10]);
   expect(records.at("missing", 5)).toBeUndefined();
   expect(records.points("a", "loss", 5, 10)).toEqual([{ step: 5, value: 5 }, { step: 10, value: 10 }]);
+});
+
+test("neurons are ordered by time spent dead, within their own layer", () => {
+  const at = (step: number, neurons: number[]) => ({ step, loss: 0, accuracy: 0, gradients: [], neurons, dead: 0 });
+  expect(deathOrder([at(0, [1, 0, 1, 1]), at(5, [1, 0, 1, 0]), at(10, [1, 0, 1, 0])], [2, 2])).toEqual([1, 0, 3, 2]);
 });
 
 test("in the practice case only the right remedy, given early, recovers", () => {
