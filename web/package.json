@@ -6,6 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "drafts": "vite --open /drafts/",
     "typecheck": "tsc --noEmit",
     "test": "node scripts/test.ts",
     "validate": "node scripts/validate.ts",
@@ -14,7 +17,11 @@
   },
   "devDependencies": {
     "@tensorflow/tfjs": "^4.22.0",
+    "@types/d3-scale": "^4.0.9",
+    "@types/d3-shape": "^3.2.0",
     "@types/node": "^26.6.12",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

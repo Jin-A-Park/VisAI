@@ -18,7 +18,12 @@ export type Report =
   | { type: "inspection"; run: string; step: number; grid: Float32Array }
   | { type: "error"; message: string };
 
-export const RECORD_EVERY = 20;
+/** Metrics are recorded every 5 steps up to 300, where runs change fastest, then every 20. */
+export function nextRecord(step: number): number {
+  const every = step < 300 ? 5 : 20;
+  return (Math.floor(step / every) + 1) * every;
+}
+
 /** Commands wait at most about this long, because they are handled between slices. */
 const SLICE_MS = 12;
 const GRID_EXTENT = 1.6;
@@ -43,7 +48,7 @@ export function createSession(post: (report: Report) => void, defer: (callback: 
     for (const item of runs) if (!behind || item[1].reached < behind[1].reached) behind = item;
     if (!behind || behind[1].reached >= target) return false;
     const [id, entry] = behind;
-    entry.reached = Math.min((Math.floor(entry.reached / RECORD_EVERY) + 1) * RECORD_EVERY, target);
+    entry.reached = Math.min(nextRecord(entry.reached), target);
     report(id, entry.run.seek(entry.reached));
     return true;
   }

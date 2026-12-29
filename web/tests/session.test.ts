@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Run } from "../src/engine/run.ts";
 import { scenarios } from "../src/scenarios/index.ts";
-import { type Command, type Report, createSession } from "../src/worker/session.ts";
+import { type Command, type Report, createSession, nextRecord } from "../src/worker/session.ts";
 
 /** A session whose deferred work runs only when the test asks. */
 function start(...commands: Command[]) {
@@ -19,14 +19,20 @@ const steps = (reports: Report[], run: string) =>
 test("treated and neglected runs advance together with the engine's own numbers", () => {
   const s = start(open, { type: "advance", to: 100 });
   s.finish();
-  s.send({ type: "branch", from: "neglect", id: "mine", step: 50, change: { learningRate: 0.1 } });
+  s.send({ type: "branch", from: "neglect", id: "mine", step: 52, change: { learningRate: 0.1 } });
   s.send({ type: "advance", to: 200 });
   s.finish();
-  expect(steps(s.reports, "neglect")).toEqual([0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200]);
-  expect(steps(s.reports, "mine")).toEqual([50, 60, 80, 100, 120, 140, 160, 180, 200]);
+  const everyFive = (from: number) => Array.from({ length: (200 - from) / 5 + 1 }, (_, i) => from + i * 5);
+  expect(steps(s.reports, "neglect")).toEqual(everyFive(0));
+  // Off the grid at the branch, then on the same steps as the neglected run.
+  expect(steps(s.reports, "mine")).toEqual([52, ...everyFive(55)]);
   const last = s.reports.findLast((r) => r.type === "metrics" && r.run === "mine");
-  const direct = new Run(scenarios[0].spec, 1, [{ step: 50, change: { learningRate: 0.1 } }]).seek(200);
+  const direct = new Run(scenarios[0].spec, 1, [{ step: 52, change: { learningRate: 0.1 } }]).seek(200);
   expect(last).toEqual({ type: "metrics", run: "mine", metrics: direct.measure() });
+});
+
+test("early steps are recorded more densely", () => {
+  expect([0, 5, 52, 295, 300, 310, 3980].map(nextRecord)).toEqual([5, 10, 55, 300, 320, 320, 4000]);
 });
 
 test("inspecting the past does not disturb training", () => {
