@@ -1,0 +1,23 @@
+# VisAI 웹 실습
+
+브라우저에서 실제로 학습되는 소형 신경망 엔진과 고장 시나리오. 화면은 아직 없다.
+
+Node.js 24 이상이 필요하다.
+
+```bash
+npm ci
+npm test            # 기울기 검사, 재생·분기, 시나리오 빠른 확인
+npm run typecheck
+npm run validate    # 시드 20개로 시나리오 검증 (약 1분)
+npm run bench       # 브라우저 측정 페이지
+npm run bench -- --host   # 같은 Wi-Fi의 휴대폰에서 열기
+```
+
+| 위치 | 내용 |
+| --- | --- |
+| `src/engine/` | 수학 함수, 난수, 데이터, 신경망, 저장·분기·재생 |
+| `src/scenarios/` | 시나리오 설정 3개 |
+| `src/worker/` | 학습을 돌리고 명령을 받는 Web Worker |
+| `validation/` | 시드별 검증 결과 |
+
+설계 이유와 측정값은 [1단계 기록](../docs/design/stage-1-engine.md)에 있다.

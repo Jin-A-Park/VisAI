@@ -1,0 +1,806 @@
+{
+ "id": "learning-rate",
+ "spec": {
+  "data": {
+   "kind": "spiral",
+   "train": 200,
+   "valid": 200,
+   "noise": 0.02,
+   "turns": 1
+  },
+  "hidden": [
+   32,
+   32
+  ],
+  "initGain": 1.414,
+  "batchSize": 32,
+  "settings": {
+   "learningRate": 2.75,
+   "weightDecay": 0,
+   "activation": "relu"
+  }
+ },
+ "totalSteps": 4000,
+ "recovery": {
+  "kind": "accuracy",
+  "atLeast": 0.95
+ },
+ "passedSeeds": [
+  201,
+  202,
+  203,
+  204,
+  205,
+  206,
+  207,
+  208,
+  209,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  220
+ ],
+ "arms": [
+  {
+   "id": "neglect",
+   "interventions": [],
+   "recovers": false,
+   "results": [
+    {
+     "seed": 201,
+     "trainAccuracy": 0.7,
+     "validAccuracy": 0.765,
+     "validLoss": 0.47447165620158094,
+     "deadShare": 0.59375,
+     "gradientNorms": [
+      0.0024889649020211494,
+      0.00083490733171342,
+      0.0010676106690526046
+     ]
+    },
+    {
+     "seed": 202,
+     "trainAccuracy": 0.705,
+     "validAccuracy": 0.705,
+     "validLoss": 0.5323536680907193,
+     "deadShare": 0.734375,
+     "gradientNorms": [
+      0.0003926311009598605,
+      0.0002097183425568195,
+      0.00020326226348829776
+     ]
+    },
+    {
+     "seed": 203,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.7043332521131304,
+     "deadShare": 1,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 204,
+     "trainAccuracy": 0.755,
+     "validAccuracy": 0.76,
+     "validLoss": 0.4731323938036723,
+     "deadShare": 0.828125,
+     "gradientNorms": [
+      0.000007489624489895173,
+      0.000005455722340383383,
+      0.000005395870420646775
+     ]
+    },
+    {
+     "seed": 205,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.7101480941609517,
+     "deadShare": 0.859375,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 206,
+     "trainAccuracy": 0.675,
+     "validAccuracy": 0.66,
+     "validLoss": 0.5020195439438664,
+     "deadShare": 0.859375,
+     "gradientNorms": [
+      0.000026295521036494906,
+      0.000019544467053797104,
+      0.000018372931122950284
+     ]
+    },
+    {
+     "seed": 207,
+     "trainAccuracy": 0.695,
+     "validAccuracy": 0.73,
+     "validLoss": 0.40984604567446953,
+     "deadShare": 0.796875,
+     "gradientNorms": [
+      0.000060614676499420955,
+      0.000023171516453937164,
+      0.00001876321117944787
+     ]
+    },
+    {
+     "seed": 208,
+     "trainAccuracy": 0.68,
+     "validAccuracy": 0.64,
+     "validLoss": 0.755179277960485,
+     "deadShare": 0.78125,
+     "gradientNorms": [
+      0.005357816867165046,
+      0.0014240365819848564,
+      0.0000075989607989142415
+     ]
+    },
+    {
+     "seed": 209,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.7168594338791431,
+     "deadShare": 0.96875,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 210,
+     "trainAccuracy": 0.735,
+     "validAccuracy": 0.75,
+     "validLoss": 0.48690624024054263,
+     "deadShare": 0.765625,
+     "gradientNorms": [
+      0.0000629991244842958,
+      0.000028874316164906628,
+      0.000018876749900109007
+     ]
+    },
+    {
+     "seed": 211,
+     "trainAccuracy": 0.62,
+     "validAccuracy": 0.605,
+     "validLoss": 0.6142322599261191,
+     "deadShare": 0.9375,
+     "gradientNorms": [
+      0.00021918431579282695,
+      0.00010204485634654112,
+      0.00008437295263387342
+     ]
+    },
+    {
+     "seed": 212,
+     "trainAccuracy": 0.695,
+     "validAccuracy": 0.7,
+     "validLoss": 0.4480010190427756,
+     "deadShare": 0.65625,
+     "gradientNorms": [
+      0.00856607934705716,
+      0.0014148803756097827,
+      0.0008295385978072154
+     ]
+    },
+    {
+     "seed": 213,
+     "trainAccuracy": 0.72,
+     "validAccuracy": 0.725,
+     "validLoss": 0.5295477360282108,
+     "deadShare": 0.6875,
+     "gradientNorms": [
+      0.009799849300638031,
+      0.0015505057487492258,
+      0.000991859447225564
+     ]
+    },
+    {
+     "seed": 214,
+     "trainAccuracy": 0.69,
+     "validAccuracy": 0.69,
+     "validLoss": 0.54423392898634,
+     "deadShare": 0.796875,
+     "gradientNorms": [
+      0.000018780122447512494,
+      0.000010072504908048359,
+      0.000011056516321448189
+     ]
+    },
+    {
+     "seed": 215,
+     "trainAccuracy": 0.745,
+     "validAccuracy": 0.765,
+     "validLoss": 0.4736230909586439,
+     "deadShare": 0.84375,
+     "gradientNorms": [
+      0.015291324288801398,
+      0.00402526408010577,
+      0.0027191927555337073
+     ]
+    },
+    {
+     "seed": 216,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6953340753264838,
+     "deadShare": 0.984375,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 217,
+     "trainAccuracy": 0.705,
+     "validAccuracy": 0.7,
+     "validLoss": 0.5352047831044421,
+     "deadShare": 0.78125,
+     "gradientNorms": [
+      0.00012582796763177133,
+      0.00006631258101191893,
+      0.00009516563353229603
+     ]
+    },
+    {
+     "seed": 218,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6986232058353474,
+     "deadShare": 0.765625,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 219,
+     "trainAccuracy": 0.7,
+     "validAccuracy": 0.73,
+     "validLoss": 0.5052977404681213,
+     "deadShare": 0.671875,
+     "gradientNorms": [
+      0.009217488203788171,
+      0.0017563883234069924,
+      0.0013556891234370906
+     ]
+    },
+    {
+     "seed": 220,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.5731239449531343,
+     "deadShare": 0.796875,
+     "gradientNorms": [
+      0.000012841549451917185,
+      0.00001032606895777713,
+      0.00002002458528097089
+     ]
+    }
+   ]
+  },
+  {
+   "id": "early",
+   "interventions": [
+    {
+     "step": 50,
+     "change": {
+      "learningRate": 0.1
+     }
+    }
+   ],
+   "recovers": true,
+   "results": [
+    {
+     "seed": 201,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.985,
+     "validLoss": 0.07962284862574788,
+     "deadShare": 0.203125,
+     "gradientNorms": [
+      0.0013303640639837097,
+      0.0019555726083389973,
+      0.0018005015024579248
+     ]
+    },
+    {
+     "seed": 202,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.995,
+     "validLoss": 0.00983396303691335,
+     "deadShare": 0.1875,
+     "gradientNorms": [
+      0.0018007622206455626,
+      0.0026747818111444465,
+      0.0023976955620407556
+     ]
+    },
+    {
+     "seed": 203,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.995,
+     "validLoss": 0.018616551542389413,
+     "deadShare": 0.46875,
+     "gradientNorms": [
+      0.0032814765800674496,
+      0.004994733765671803,
+      0.0033002110513203633
+     ]
+    },
+    {
+     "seed": 204,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.004278302835778643,
+     "deadShare": 0.203125,
+     "gradientNorms": [
+      0.0019533362684245542,
+      0.003145547786559634,
+      0.0022878695183702648
+     ]
+    },
+    {
+     "seed": 205,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.011463458498320929,
+     "deadShare": 0.390625,
+     "gradientNorms": [
+      0.002318745260544952,
+      0.0035394098720421103,
+      0.0016685014538327938
+     ]
+    },
+    {
+     "seed": 206,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.005306608650898539,
+     "deadShare": 0.140625,
+     "gradientNorms": [
+      0.0018466677939019244,
+      0.0024733991615867993,
+      0.002299613585346552
+     ]
+    },
+    {
+     "seed": 207,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.011244447632737154,
+     "deadShare": 0.28125,
+     "gradientNorms": [
+      0.0031670030412370752,
+      0.004189615532343059,
+      0.002695547765300127
+     ]
+    },
+    {
+     "seed": 208,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.97,
+     "validLoss": 0.08299002183201906,
+     "deadShare": 0.34375,
+     "gradientNorms": [
+      0.003895217868341545,
+      0.005958719771245533,
+      0.0028256843756832156
+     ]
+    },
+    {
+     "seed": 209,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.99,
+     "validLoss": 0.023376208422886898,
+     "deadShare": 0.515625,
+     "gradientNorms": [
+      0.006819923721799216,
+      0.004088931683112604,
+      0.002810159436633635
+     ]
+    },
+    {
+     "seed": 210,
+     "trainAccuracy": 0.71,
+     "validAccuracy": 0.72,
+     "validLoss": 0.5428087135076879,
+     "deadShare": 0.484375,
+     "gradientNorms": [
+      0.003941458280365582,
+      0.002388649460671474,
+      0.0016519812272040842
+     ]
+    },
+    {
+     "seed": 211,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.98,
+     "validLoss": 0.0311749254314611,
+     "deadShare": 0.5625,
+     "gradientNorms": [
+      0.0031843084459961144,
+      0.003828596609172528,
+      0.003054133113798578
+     ]
+    },
+    {
+     "seed": 212,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.985,
+     "validLoss": 0.07767663991191642,
+     "deadShare": 0.265625,
+     "gradientNorms": [
+      0.0020922013057129564,
+      0.0022747335859806123,
+      0.002339854391754504
+     ]
+    },
+    {
+     "seed": 213,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.995,
+     "validLoss": 0.010712708515943177,
+     "deadShare": 0.296875,
+     "gradientNorms": [
+      0.0015146051600766128,
+      0.0019289495464099378,
+      0.0018891290250549258
+     ]
+    },
+    {
+     "seed": 214,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.004386069481195014,
+     "deadShare": 0.234375,
+     "gradientNorms": [
+      0.001378378654656818,
+      0.002069108018790061,
+      0.002017918410371369
+     ]
+    },
+    {
+     "seed": 215,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.006780554649146978,
+     "deadShare": 0.46875,
+     "gradientNorms": [
+      0.002559055674069973,
+      0.004760380671990306,
+      0.002583819082337934
+     ]
+    },
+    {
+     "seed": 216,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.995,
+     "validLoss": 0.01732341193104411,
+     "deadShare": 0.265625,
+     "gradientNorms": [
+      0.0012809888409142055,
+      0.0017901223243358612,
+      0.0019257980322663407
+     ]
+    },
+    {
+     "seed": 217,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.0034912990916290652,
+     "deadShare": 0.390625,
+     "gradientNorms": [
+      0.0016566033122133133,
+      0.002985630523566829,
+      0.002309937922626428
+     ]
+    },
+    {
+     "seed": 218,
+     "trainAccuracy": 1,
+     "validAccuracy": 0.99,
+     "validLoss": 0.05261783642979939,
+     "deadShare": 0.109375,
+     "gradientNorms": [
+      0.0019309081379985707,
+      0.0035829673677605822,
+      0.002398769861094478
+     ]
+    },
+    {
+     "seed": 219,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.005492666797232907,
+     "deadShare": 0.03125,
+     "gradientNorms": [
+      0.0018163060522638948,
+      0.0024313663865248303,
+      0.0020792117422005407
+     ]
+    },
+    {
+     "seed": 220,
+     "trainAccuracy": 1,
+     "validAccuracy": 1,
+     "validLoss": 0.005336947660441798,
+     "deadShare": 0.21875,
+     "gradientNorms": [
+      0.0014288733955183067,
+      0.002613455987353842,
+      0.0020006490030196745
+     ]
+    }
+   ]
+  },
+  {
+   "id": "late",
+   "interventions": [
+    {
+     "step": 1500,
+     "change": {
+      "learningRate": 0.1
+     }
+    }
+   ],
+   "recovers": false,
+   "results": [
+    {
+     "seed": 201,
+     "trainAccuracy": 0.71,
+     "validAccuracy": 0.77,
+     "validLoss": 0.4543122659453882,
+     "deadShare": 0.71875,
+     "gradientNorms": [
+      0.00521246077364284,
+      0.00024827945600498736,
+      0.0011234956041650255
+     ]
+    },
+    {
+     "seed": 202,
+     "trainAccuracy": 0.72,
+     "validAccuracy": 0.715,
+     "validLoss": 0.5160381065892694,
+     "deadShare": 0.75,
+     "gradientNorms": [
+      0.0023750700493591066,
+      0.00016873222013466706,
+      0.0010240029456909296
+     ]
+    },
+    {
+     "seed": 203,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6933621549127068,
+     "deadShare": 1,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 204,
+     "trainAccuracy": 0.755,
+     "validAccuracy": 0.755,
+     "validLoss": 0.4776234314612109,
+     "deadShare": 0.828125,
+     "gradientNorms": [
+      0.000020454356874128215,
+      0.00001489364572371106,
+      0.00001497567679089013
+     ]
+    },
+    {
+     "seed": 205,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6932294178518879,
+     "deadShare": 0.859375,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 206,
+     "trainAccuracy": 0.675,
+     "validAccuracy": 0.655,
+     "validLoss": 0.4960086113394702,
+     "deadShare": 0.859375,
+     "gradientNorms": [
+      0.005948589212294297,
+      0.0024098059860041925,
+      0.00008799542577605809
+     ]
+    },
+    {
+     "seed": 207,
+     "trainAccuracy": 0.695,
+     "validAccuracy": 0.73,
+     "validLoss": 0.4135120844838825,
+     "deadShare": 0.84375,
+     "gradientNorms": [
+      0.0003638718106439612,
+      0.00017036548111946554,
+      0.00013096059946766925
+     ]
+    },
+    {
+     "seed": 208,
+     "trainAccuracy": 0.72,
+     "validAccuracy": 0.66,
+     "validLoss": 0.4950163526193172,
+     "deadShare": 0.6875,
+     "gradientNorms": [
+      0.0006192821354301412,
+      0.00028636854506466637,
+      0.00024321314027962216
+     ]
+    },
+    {
+     "seed": 209,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6932502692095415,
+     "deadShare": 0.96875,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 210,
+     "trainAccuracy": 0.735,
+     "validAccuracy": 0.75,
+     "validLoss": 0.4807751717468347,
+     "deadShare": 0.765625,
+     "gradientNorms": [
+      0.00015400695034051425,
+      0.0000792496543433162,
+      0.00006553894119010247
+     ]
+    },
+    {
+     "seed": 211,
+     "trainAccuracy": 0.62,
+     "validAccuracy": 0.595,
+     "validLoss": 0.6261947089738765,
+     "deadShare": 0.9375,
+     "gradientNorms": [
+      0.00005510021928418593,
+      0.000033663862310816454,
+      0.00003435270437891337
+     ]
+    },
+    {
+     "seed": 212,
+     "trainAccuracy": 0.705,
+     "validAccuracy": 0.74,
+     "validLoss": 0.4339023647315502,
+     "deadShare": 0.6875,
+     "gradientNorms": [
+      0.009090394473957418,
+      0.005018531260030656,
+      0.00022352775316462719
+     ]
+    },
+    {
+     "seed": 213,
+     "trainAccuracy": 0.725,
+     "validAccuracy": 0.725,
+     "validLoss": 0.5239069207449802,
+     "deadShare": 0.6875,
+     "gradientNorms": [
+      0.0046436037423920684,
+      0.0011776228836628377,
+      0.0012738607636933038
+     ]
+    },
+    {
+     "seed": 214,
+     "trainAccuracy": 0.69,
+     "validAccuracy": 0.685,
+     "validLoss": 0.5415021576079571,
+     "deadShare": 0.796875,
+     "gradientNorms": [
+      0.0000672735349584512,
+      0.00003997559595832149,
+      0.00004637675333178922
+     ]
+    },
+    {
+     "seed": 215,
+     "trainAccuracy": 0.76,
+     "validAccuracy": 0.76,
+     "validLoss": 0.4770663427907273,
+     "deadShare": 0.828125,
+     "gradientNorms": [
+      0.019324713694705658,
+      0.00782055530064148,
+      0.0017680250257398127
+     ]
+    },
+    {
+     "seed": 216,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6931507886108971,
+     "deadShare": 0.984375,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 217,
+     "trainAccuracy": 0.735,
+     "validAccuracy": 0.705,
+     "validLoss": 0.5559344932001716,
+     "deadShare": 0.78125,
+     "gradientNorms": [
+      0.007198881641895102,
+      0.0028064268161080426,
+      0.00197757228169113
+     ]
+    },
+    {
+     "seed": 218,
+     "trainAccuracy": 0.5,
+     "validAccuracy": 0.5,
+     "validLoss": 0.6934806945819142,
+     "deadShare": 0.765625,
+     "gradientNorms": [
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "seed": 219,
+     "trainAccuracy": 0.715,
+     "validAccuracy": 0.73,
+     "validLoss": 0.5042095288466101,
+     "deadShare": 0.6875,
+     "gradientNorms": [
+      0.01689272691270294,
+      0.003681731933000075,
+      0.0020904568307608404
+     ]
+    },
+    {
+     "seed": 220,
+     "trainAccuracy": 0.72,
+     "validAccuracy": 0.735,
+     "validLoss": 0.38676198320872734,
+     "deadShare": 0.796875,
+     "gradientNorms": [
+      0.006089372394314308,
+      0.00117167029694861,
+      0.024134000967737636
+     ]
+    }
+   ]
+  }
+ ]
+}
